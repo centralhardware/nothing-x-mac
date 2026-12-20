@@ -18,6 +18,10 @@ Each entry is tagged:
 - Bluetooth Classic **RFCOMM**, SDP service "NT LINK", UUID
   `AEAC4A03-DFF5-498F-843A-34487CF133EB` (channel 15 on this headphone — always resolve it
   through SDP, never hard-code it).
+- The **Headphone (1) Pro** (product B175) speaks the same protocol but has no NT LINK SDP record: the
+  control channel is RFCOMM **15**, reachable without SDP. The official Android app does the same (NT LINK
+  by UUID, then raw channel 15). Its other RFCOMM services (BESOTA, TOTA, AUDIODO, IOSSPP = iAP2,
+  RFCOMM COM) do not answer `55 60 01` frames.
 - `/dev/cu.NothingHeadphone1` belongs to a *different* SPP service and stays silent: do not use it.
 - On macOS use `IOBluetooth` (`performSDPQuery` → `openRFCOMMChannelAsync`). The process must be a
   real `.app` bundle with `NSBluetoothAlwaysUsageDescription`; a bare binary started from a
@@ -223,3 +227,20 @@ stayed at 44.1 kHz. The app therefore does not offer it.
 `F002 [06, 01]` makes the headphone ring (side `06` = the single unit), `F002 [06, 00]` stops it. Verified with
 the headphone off the head: it sounds, and the app's 2 s pulse then stops it. There is no read command.
 
+
+## Headphone (1) Pro — observed
+
+From an iPhone capture of the official app (firmware 1.0.1.58). **observed** = sent by the official app
+and acknowledged; meanings come from what the user tapped.
+
+| Cmd | Payload | Meaning |
+|---|---|---|
+| `C04C` / `F04F` | `[0]` simple, `[1]` advanced | EQ mode |
+| `C01F` / `F010` | **1 byte**: 0 Balanced, 3 More bass, 2 More treble, 1 More vocals, 7 More detail | simple preset |
+| `F050` + `F06D` | two curves (`F050` format) | advanced preset (Electronica, Grime, Bass, British Rock, Neo Jazz by Metropolis Studios); the app writes both, see `ProPreset.curves` |
+| `F05D [1]`, then `F079` | `[1, m]`: 1 Standard, 5 Studio, 4 Live house, 3 Concert hall, 2 Club; `[0, 0]` off | spatial sound mode |
+| `F00F` | as on the (1): 4 ANC, 7 transparency, 5 off | noise control |
+| `C041` / `F040` | `[1]` on (`C041` read `02` = off, unverified) | low lag mode |
+| `F004` | `[1, 1, 1]` on, `[1, 1, 0]` off | in-ear detection |
+
+The Dirac Opteo commands found in the Android app (`C050`/`F01D`) get no reply on this firmware.
