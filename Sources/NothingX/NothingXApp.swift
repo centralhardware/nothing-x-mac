@@ -100,6 +100,8 @@ struct NothingXApp: App {
     @State private var model = HeadphoneModel(startLink: !OnboardingController.shared.isPresented || BluetoothGate.current != .pending)
     /// Starts Sparkle at launch (scheduled checks need the updater running).
     private let updater = Updater.shared
+    /// Keeps the menu bar item usable over other apps' full-screen Spaces.
+    private let fullScreenMenu = FullScreenMenuPolicy.shared
 
     /// Dot-X glyph, drawn as a template so macOS tints it for light and dark menu bars.
     private static var menuBarImage: NSImage {
